@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Header */
 .bar { position: fixed; z-index: 5; inset: 0 0 auto; height: var(--bar); display: flex; align-items: center; gap: 28px; padding: 0 var(--gut-r) 0 var(--gut-l); background: color-mix(in srgb, var(--bg) 99.4%, transparent); /* not fully opaque: Chromium can drop a strip of a canvas under an opaque fixed bar */ }
-.mark { font: 500 27px/1 var(--display); text-decoration: none; margin-right: auto; }
+.mark { display: flex; align-items: center; min-height: 44px; margin-right: auto; color: inherit; } .mark:hover { color: inherit; }
 .bar nav { display: flex; gap: 6px; }
 .bar nav a { padding: 10px; text-decoration: none; font-weight: 500; }
 .bar nav a:hover { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 2px; }

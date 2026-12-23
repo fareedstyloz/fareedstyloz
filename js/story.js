@@ -1,4 +1,4 @@
-// The island chapters: hero, storyboard, themes, manga, campaign.
+// The island chapters: hero, brand, storyboard, themes, manga, campaign.
 {
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -29,7 +29,14 @@ hero.addEventListener('transitionrun', () => { const t0 = performance.now(), f =
 if (isle.gl) {
   isle.dark = root.dataset.time === 'night' || root.dataset.time === 'dusk';
   gutters();
-  isle.load(phone.matches).then(() => { if (!touched) look(-1); }).catch(() => {});
+  // The opening ends early, not abruptly, if the visitor does anything at all.
+  const opening = root.classList.contains('opening'), opened = () => { root.classList.remove('opening'); try { sessionStorage.setItem('noor-opened', 1); } catch {} };
+  if (opening) {
+    const hurry = () => { isle.pace = 5; };
+    for (const e of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(e, hurry, { once: true, passive: true });
+    isle.onrise = opened; isle.onopen = () => { if (!touched) look(-1); };
+  }
+  isle.load(phone.matches, opening).then(() => { if (!touched && !isle.born) look(-1); }).catch(opened);
   const el = isle.el; let down = null;
   const at = e => { const r = el.getBoundingClientRect(); return isle.hit((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
   el.addEventListener('pointermove', e => {
@@ -45,7 +52,7 @@ if (isle.gl) {
     else if (isle.open < 0 && e.pointerType !== 'mouse') look(-1);
     down = null;
   });
-} else { isle.el.classList.add('flat'); $('#media').hidden = true; }
+} else { root.classList.remove('opening'); isle.el.classList.add('flat'); $('#media').hidden = true; }
 tabs.forEach((b, i) => {
   b.addEventListener('click', () => { touched = true; look(isle.open === i ? -1 : i); });
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && isle.open < 0) look(-1, i); });
@@ -65,6 +72,36 @@ function wearHeader() {
 }
 addEventListener('scroll', wearHeader, { passive: true }); addEventListener('resize', wearHeader); wearHeader();
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) $('#menu').hidePopover?.(); });
+
+/* ---------- The logo ---------- */
+
+// The logo film on a canvas: plays from the start whenever it comes into view, then holds.
+function logoFilm(c, draw, rest = 0) {
+  const g = c.getContext('2d'); let t = calm.matches ? 9 : 0, was = 0, on = false;
+  const paint = () => draw(g, c.width, c.height, t);
+  const tick = now => { if (!on) return; t += Math.min(.1, (now - was) / 1000); was = now; if (rest && t > NOOR.length + rest) t = 0; paint(); if (rest || t < NOOR.length + .1) requestAnimationFrame(tick); else on = false; };
+  const go = from => { if (calm.matches) return; if (from !== undefined) t = from; if (on) return; on = true; was = performance.now(); requestAnimationFrame(tick); };
+  const fit = new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(c.clientWidth * d); c.height = Math.round(c.clientHeight * d); paint(); }); fit.observe(c);
+  let played = false;
+  inView(rest ? c : $(".brand-top"), () => { if (rest || !played) go(rest ? undefined : 0); played = true; }, () => { if (rest) on = false; }, .5);
+  return go;
+}
+const again = logoFilm($('#markFilm'), (g, W, H, t) => {
+  g.clearRect(0, 0, W, H); const top = parseFloat(getComputedStyle($('.brand-top')).paddingTop) * W / $('#markFilm').clientWidth, s = Math.min(W * .8 / 387, top * .62 / 100), n = top * .0038;   // the word sits above the text
+  NOOR.frame(g, W, H, t, { ink: NOOR.ink, light: '#ffffff', glow: .9, from: { s: n, x: W / 2 - 50 * n, y: top * .56 - 50 * n }, to: { s, x: (W - 387 * s) / 2, y: (top - 100 * s) * .55 } });
+});
+$('#markAgain').addEventListener('click', () => again(0)); $('#markAgain').hidden = calm.matches;
+const cinema = $('.p-cinema');
+logoFilm($('#screenFilm'), (g, W, H, t) => {
+  g.fillStyle = '#17110f'; g.fillRect(0, 0, W, H); const s = W * .68 / 387;
+  NOOR.frame(g, W, H, t, { to: { s, x: (W - 387 * s) / 2, y: (H - 100 * s) / 2 } });
+  cinema.style.setProperty('--off', (1 - clamp((t - NOOR.dawn) / .5)).toFixed(3));
+}, 4);
+const dune = $('#dune'); if (calm.matches) dune.controls = true; else inView(dune, () => { if (!dune.ended) dune.play().catch(() => {}); }, () => dune.pause(), .5);
+const lamp = $('#lamp'), glow = on => { lamp.parentElement.classList.toggle('on', on); lamp.setAttribute('aria-pressed', on); lamp.textContent = on ? 'Turn the light off' : 'Turn the light on'; };
+let switched = false;
+lamp.addEventListener('click', () => { switched = true; glow(lamp.getAttribute('aria-pressed') !== 'true'); });
+inView(lamp.parentElement, () => { if (!switched) setTimeout(() => { if (!switched) glow(true); switched = true; }, calm.matches ? 0 : 900); }, () => {}, .6);
 
 /* ---------- Storyboard to film ---------- */
 

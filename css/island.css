@@ -20,20 +20,63 @@
 [data-pal=spice] { --bg: #e5a834; --ink: #3a130a; --soft: #562513; --panel: #cf7b26; --hot: #a11d12; }
 [data-pal=moon] { --bg: #111a3c; --ink: #eeeefa; --soft: #b4b9dc; --panel: #1f2b58; --hot: #cdb8ff; }
 [data-pal=coral] { --bg: #ff8d80; --ink: #4b0615; --soft: #6b1220; --panel: #ffc3b7; --hot: #fff; }
+[data-pal=amber] { --bg: #ffb000; --ink: #16120f; --soft: #46300a; --panel: #ffc64a; --hot: #fff; --light: #fff; }
+[data-pal=print], [data-pal=coral], #menu { --light: #fff0d2; }
+[data-pal=spice] { --light: #fff3d6; }
+[data-pal=lagoon] { --light: #ffd56b; }
 .bar[data-pal] { background: color-mix(in srgb, var(--bg) 99.4%, transparent); }
 
 .band-x { padding-left: var(--gut-l); padding-right: var(--gut-r); }
+
+/* The logo. Letters take the text colour, the light its own. */
+.defs { position: absolute; }
+.light { fill: var(--light, #ffb000); transition: fill .7s; }
+svg.noor { display: block; aspect-ratio: 387 / 100; }
+.mark .noor { height: 27px; }
+#menu .noor { width: min(58vw, 260px); margin-bottom: 26px; }
+.colophon .noor { width: 132px; margin-bottom: 22px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The opening: everything waits in the dark until the light is up. */
+.opening .isle-hero, .opening .bar { --bg: #050b1c; --ink: #fff; }
+.opening .isle-hero { min-height: 100svh; }
+.bar > *, .media, .hero-role, #brand { transition: opacity .7s; }
+.opening .bar > *, .opening .media, .opening .hero-role, .opening #brand { opacity: 0; }
+.opening #isle img { opacity: 0; } .opening #isle { background: #050b1c; }
+.opening #isle::after { content: ""; position: absolute; left: 50%; top: 24%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ffb000; opacity: 0; animation: waiting 1.4s .7s ease-in-out infinite; }
+.opening #isle.live::after { animation: none; }
+@keyframes waiting { 50% { opacity: .9; } }
 
 /* Hero: four panels, one island */
 .isle-hero { min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; padding-top: var(--bar); }
 #isle { min-height: 340px; background: var(--panel); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #isle img { object-position: 50% 42%; -webkit-user-drag: none; }
-#isle h1 { position: absolute; inset: 8% 0 auto; text-align: center; font: 800 21vw/.8 var(--display); text-transform: uppercase; color: #fff; }
+#isle h1 { position: absolute; inset: 8% 0 auto; color: #fff; }
+#isle h1 .noor { width: 90%; margin: auto; }
 #isle.live h1 { clip-path: inset(50%); }
 .media { display: flex; padding: 0 8px; }
 .media button { flex: var(--w, .25) 1 0; min-width: max-content; min-height: 56px; padding: 4px 8px; border: 0; background: none; font: 500 clamp(24px, 2.3vw, 34px)/1 var(--display); color: var(--ink); }
 .media button:hover, .media .near, .media [aria-pressed=true] { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 4px; text-underline-offset: 7px; }
 .hero-role { max-width: none; text-wrap: balance; text-align: center; padding-bottom: 20px; }
+
+
+/* The brand: one amber field, then the logo out in the world */
+.brand-top { position: relative; padding-top: clamp(300px, 46vw, 74svh); }
+#markFilm { position: absolute; inset: 0; width: 100%; height: 100%; }
+.brand-text { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px 6vw; align-items: start; padding-top: 0; }
+.brand h2 { font-weight: 800; font-size: clamp(58px, 8.4vw, 124px); line-height: .86; }
+.brand-text p { font-size: 19px; } .brand-text [lang=ar] { font-family: "Geeza Pro", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; font-weight: 700; font-size: 1.12em; line-height: 1; }
+.brand-text .pill { margin-top: 22px; }
+.proofs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.proofs figure { grid-column: span 2; position: relative; overflow: hidden; background: #16120f; }
+.proofs figure > img, .proofs video { width: 100%; height: 100%; object-fit: cover; }
+.p-dune, .p-cinema { grid-column: 1 / -1 !important; } .p-lamp, .p-lamp + figure { grid-column: span 3 !important; }
+.p-dune video { aspect-ratio: 16 / 9; max-height: 100svh; object-position: 50% 62%; }
+.p-lamp .lit { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
+.p-lamp.on .lit { opacity: 1; transition: opacity .9s cubic-bezier(.2, .7, .2, 1); }
+#screenFilm { position: absolute; left: 30.4%; top: 27.32%; width: 39.23%; height: 34.05%; clip-path: polygon(.47% 0, 99.4% 0, 100% 100%, 0 100%); }
+.p-cinema::after { content: ""; position: absolute; inset: 0; background: #000; opacity: calc(var(--off, 0) * .55); pointer-events: none; mask: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-size: 100% 100%, 39.23% 34.05%; mask-position: 0 0, 50.03% 41.42%; mask-repeat: no-repeat; mask-composite: exclude; }
+.proof-note { max-width: none; padding-top: 20px; padding-bottom: 28px; color: var(--soft); font-size: 16px; }
 
 /* Menu for small screens */
 .menu-open { display: none; }
@@ -187,9 +230,11 @@
   .bar nav { display: none; } .menu-open { display: block; }
 }
 @media (max-width: 700px) {
+  .brand-text { grid-template-columns: minmax(0, 1fr); } .proofs figure { grid-column: span 3; } .proofs figure:nth-child(4), .p-lamp, .p-lamp + figure { grid-column: 1 / -1 !important; } .proofs figure:nth-child(4) { aspect-ratio: 1; }
+  .brand-top { padding-top: max(62vw, 240px); }
   .isle-hero { min-height: 0; grid-template-rows: auto; }
   #isle { height: min(calc(100svh - 236px), 640px); min-height: 400px; }
-  #isle img { object-position: 32% 0; } #isle h1 { font-size: 34vw; }
+  #isle img { object-position: 32% 0; } 
   .media button { font-size: 20px; padding: 4px 2px; }
   .hero-role { padding-top: 6px; padding-bottom: 28px; text-align: left; }
   .track { gap: 3px; } .track button { aspect-ratio: auto; height: 54px; } .player-foot { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; } .player-foot output { display: none; }

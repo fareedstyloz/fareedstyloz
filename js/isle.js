@@ -1,13 +1,14 @@
 // The island: one picture in four media, cut into slanted panels like a manga page.
 // The drawings line up with the photograph to the pixel, so the island runs on
-// across every gutter. The name stands between the sky and the mountain.
+// across every gutter. The Noor logo stands between the sky and the mountain, and its light
+// is the sun of every panel: a glow on film, crayon on the board, halftone in the manga.
 const ISLE_FRAG = `
 precision highp float;
 varying vec2 v;
-uniform sampler2D F, B, M, P, V, K, T;   // film, board, manga, poster, moving film, land masks, letters
+uniform sampler2D F, N, B, M, P, V, K, T;   // day, night, board, manga, poster, moving film, land masks, letters
 uniform vec4 cover;                      // picture coordinates = v * cover.xy + cover.zw
-uniform vec3 edge, gutter, name;         // panel edges, gutter colour, colour of the name on film
-uniform float slant, gut, t, moving, letters, px;
+uniform vec3 edge, gutter, sun;          // panel edges, gutter colour, the light: centre and radius in pixels
+uniform float slant, gut, t, moving, px, dawn, lit;   // dawn: night to day. lit: how far the scene is out of the dark
 uniform vec2 shift, size;
 
 const float SKY = 610. / 1960.;          // extra sky above the 16:9 frame
@@ -25,18 +26,26 @@ void main(){
   float k = step(edge.x, x) + step(edge.y, x) + step(edge.z, x);
   vec2 u = v * cover.xy + cover.zw, at = v * size;
   vec2 tv = v + shift;
-  vec4 L = texture2D(T, tv) * letters;
+  vec4 L = texture2D(T, tv);
+  vec2 q = tv * size - sun.xy;
+  float far = length(q), edgy = max(.7, px * size.x), disc = sun.z > 0. ? 1. - smoothstep(sun.z - edgy, sun.z + edgy, far) : 0.;
+  float halo = sun.z > 0. ? exp(-max(far - sun.z, 0.) / (sun.z * 1.5)) : 0.;
   vec3 c;
 
   if (k < .5) {                                                   // film
-    c = texture2D(F, u).rgb;
+    float day = smoothstep(0., 1., dawn * 1.9 - .9 * min(1., far / size.x));   // day spreads out from the light
+    c = mix(texture2D(N, u).rgb, texture2D(F, u).rgb, day);
     if (moving > 0. && u.y > SKY) {
       vec3 m = texture2D(V, vec2(u.x, (u.y - SKY) / (1. - SKY))).rgb;
       c = mix(c, m, moving * smoothstep(SKY, SKY + .06, u.y));
     }
     float land = texture2D(K, u).r;
     c *= mix(vec3(.70, .82, .94), vec3(1.), max(land, smoothstep(.12, .66, v.y)));   // a deeper sky behind the letters
-    c = mix(c, name, L.r * (1. - land));
+    float out_ = lit * mix(smoothstep(0., .2, v.y) * smoothstep(0., .2, 1. - v.y), 1., smoothstep(.5, 1., lit));   // the dark has no edges
+    c = mix(vec3(.02, .043, .11), c, out_);
+    c += vec3(1., .56, .14) * halo * mix(smoothstep(0., .1, v.y), 1., smoothstep(.5, 1., lit)) * mix(.42, .3, day) * mix(1., .28, land) * (1. - c * .55);
+    c = mix(c, mix(vec3(.93, .95, 1.), vec3(1.), day), L.r * (1. - land));
+    c = mix(c, mix(vec3(1., .80, .30), vec3(1., .60, .06), smoothstep(-1., 1., q.y / max(sun.z, 1.))), disc * (1. - land));
   } else if (k < 1.5) {                                           // storyboard
     float beat = floor(t * 5.);
     u += (vec2(noise(u * 26. + beat * 7.3), noise(u * 26. - beat * 5.1)) - .5) * .0017;
@@ -45,18 +54,29 @@ void main(){
     float hatch = smoothstep(.62, .2, abs(fract((j.x + j.y * .82) / 6.5) - .5) * 2.) * (.55 + .45 * noise(at * .09));
     float show = 1. - texture2D(K, u).g;
     c = mix(c, vec3(.16, .17, .20), show * max(L.g * .88, L.r * hatch * .62));
+    vec2 w = j - at + q; float rim = length(w) - sun.z;
+    float wax = smoothstep(.95, .25, abs(fract((w.x * .9 - w.y) / 5.2) - .5) * 2.) * (.62 + .38 * noise(at * .5));
+    c = mix(c, vec3(.98, .63, .06), show * wax * (1. - smoothstep(-3., 1., rim)) * .92);
+    c = mix(c, vec3(.16, .17, .20), show * .85 * max(1. - smoothstep(.6, 1.6, abs(rim)), .6 * (1. - smoothstep(.3, 1.2, abs(length(w - vec2(3., -2.5)) - sun.z)))));
   } else if (k < 2.5) {                                           // manga
     float beat = floor(t * 4.);
     u += (vec2(noise(u * 22. + beat * 3.7), noise(u * 22. - beat * 9.1)) - .5) * .0013;
     c = texture2D(M, u).rgb;
     float show = 1. - texture2D(K, u).g;
     float dots = smoothstep(.36, .30, length(fract(mat2(.707, -.707, .707, .707) * at / 5.) - .5));
-    float shade = texture2D(T, tv - vec2(9., 11.) / size).r * letters * (1. - max(L.r, L.g));
-    c = mix(c, vec3(0.), show * max(L.r, shade * dots));
+    float shade = texture2D(T, tv - vec2(9., 11.) / size).r * (1. - max(L.r, L.g));
+    float ray = .62 * exp(-max(far - sun.z, 0.) / (sun.z * .8)) * step(1., sun.z);   // the light, as dots that thin out
+    float burst = 1. - smoothstep(ray - .06, ray + .06, length(fract(mat2(.707, -.707, .707, .707) * at / 8.) - .5));
+    c = mix(c, vec3(0.), show * max(L.r, max(shade * dots, burst * step(.07, ray))));
+    c = mix(c, vec3(1., .69, 0.), show * disc);                      // the one spot colour
+    c = mix(c, vec3(0.), show * (1. - smoothstep(2.6, 3.8, abs(far - sun.z + 3.))));
   } else {                                                        // poster
     u.x += sin(u.y * 240. + t * 1.7) * .0011 * smoothstep(SEA, SEA + .14, u.y);
     c = texture2D(P, u).rgb;
-    c = mix(c, vec3(1., .915, .78), L.r * (1. - texture2D(K, u).b));
+    float show = 1. - texture2D(K, u).b, band = far / max(sun.z, 1.);
+    c = mix(c, vec3(.98, .47, .34), show * .75 * (step(1.22, band) * step(band, 1.5) + .6 * step(1.86, band) * step(band, 2.05)));
+    c = mix(c, vec3(1., .915, .78), L.r * show);
+    c = mix(c, vec3(1., .73, .20), disc * show);
   }
   float g = max(line(edge.x, x), max(line(edge.y, x), line(edge.z, x)));
   gl_FragColor = vec4(mix(c, gutter, g), 1.);
@@ -67,6 +87,7 @@ class Isle {
     this.el = el; this.canvas = el.querySelector('canvas');
     this.now = [1, 0, 0, 0]; this.want = [1, 0, 0, 0];
     this.open = 0; this.over = -1; this.dark = false; this.aim = 0; this.at = 0; this.moving = 0;
+    this.dawn = this.dawnTo = 1; this.lit = 1; this.sun = { x: 0, y: 0, r: 0 }; this.stills = {};
     this.gutter = [1, 1, 1]; this.onpanels = () => {};
     const gl = this.gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false }) || this.canvas.getContext('webgl', { alpha: false, antialias: false });
     if (!gl) return;
@@ -80,9 +101,9 @@ class Isle {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const p = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    this.l = {}; for (const n of ['cover', 'edge', 'gutter', 'name', 'slant', 'gut', 't', 'moving', 'letters', 'px', 'shift', 'size']) this.l[n] = gl.getUniformLocation(prog, n);
+    this.l = {}; for (const n of ['cover', 'edge', 'gutter', 'sun', 'slant', 'gut', 't', 'moving', 'px', 'shift', 'size', 'dawn', 'lit']) this.l[n] = gl.getUniformLocation(prog, n);
     this.tex = {};
-    ['F', 'B', 'M', 'P', 'V', 'K', 'T'].forEach((n, i) => {
+    ['F', 'N', 'B', 'M', 'P', 'V', 'K', 'T'].forEach((n, i) => {
       const t = gl.createTexture(); this.tex[n] = { t, i };
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
@@ -102,30 +123,46 @@ class Isle {
     if (smooth && 'texStorage2D' in gl) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
   }
 
-  // Pictures first, then the moving film on top once it can play.
-  async load(small) {
-    const s = small ? '-s' : '', pic = n => picture(`assets/isle/${n}${s}.webp`);
-    this.stills = { [this.dark ? 'night' : 'film']: await pic(this.dark ? 'night' : 'film') };
-    const [mask] = await Promise.all([picture('assets/isle/mask.webp'), document.fonts.load('800 100px "Smooch Sans"')]);
-    this.set('K', mask); this.pic = pic; this.ready = true;
+  // Pictures first, then the moving film on top once it can play. With an opening, both skies.
+  async load(small, opening) {
+    const s = small ? '-s' : ''; this.pic = n => picture(`assets/isle/${n}${s}.webp`);
+    const now = this.dark ? 'night' : 'film', [mask] = await Promise.all([picture('assets/isle/mask.webp'), this.still(now), opening && this.still('night')]);
+    this.set('K', mask); this.ready = true; this.dawn = this.dawnTo = +!this.dark;
+    if (opening) { this.dawn = this.dawnTo = 0; this.lit = 0; this.born = performance.now(); this.pace = 1; }
     this.resize(); this.sky(this.dark);
-    const [b, m, p] = await Promise.all([pic('board'), pic('manga'), pic('poster')]);
+    const [b, m, p] = await Promise.all([this.pic('board'), this.pic('manga'), this.pic('poster')]);
     this.set('B', b, true); this.set('M', m, true); this.set('P', p, true);
-    this.all = true; this.draw();
+    this.all = true; this.run(); this.draw();
   }
+  async still(n) { if (this.stills[n]) return; const img = await this.pic(n); this.stills[n] = img; this.set(n === 'night' ? 'N' : 'F', img, true); }
 
   // Day or night for the film panel.
   async sky(dark) {
     this.dark = dark; if (!this.ready) return;
-    const n = dark ? 'night' : 'film', still = this.stills[n] ||= await this.pic(n);
+    const n = dark ? 'night' : 'film'; await this.still(n);
     if (this.dark !== dark) return;
     this.film?.pause(); this.film = null; this.moving = 0;
-    this.set('F', still, true); this.draw();
+    if (!this.born) { this.dawnTo = +!dark; if (calm.matches) this.dawn = this.dawnTo; }
+    this.draw(); this.run();
     if (calm.matches) return;
     const f = document.createElement('video');
     Object.assign(f, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/isle/${n}.mp4` });
     f.addEventListener('playing', () => { if (this.dark === dark) { this.film = f; if (!this.seen) f.pause(); this.run(); } }, { once: true });
     f.play().catch(() => {});
+  }
+
+  // The opening: the logo film, drawn into the letter sheet, so the mountain stands in front of it.
+  opening() {
+    const now = performance.now(); this.told = (this.told || 0) + Math.min(100, now - (this.last0 || now)) / 1000 * this.pace * 1.12; this.last0 = now;
+    const t = this.told, c = this.sheet, k = Math.min(1, 1600 / this.canvas.width), W = Math.round(this.canvas.width * k), H = Math.round(this.canvas.height * k), g = c.getContext('2d');
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const fit = p => ({ x: p.x * k, y: p.y * k, s: p.s * k }), at = NOOR.frame(g, W, H, t, { ink: '#f00', light: null, from: fit(this.near), to: fit(this.place) }), d = this.d * k;
+    this.sun = { x: at.x / d, y: at.y / d, r: at.r / d }; this.set('T', c);
+    this.lit = Math.min(1, Math.max(0, (t - .3) / 1.5)) * .5 + Math.min(1, Math.max(0, (t - NOOR.dawn) / .6)) * .5;
+    if (t > NOOR.dawn && !this.dark) { this.dawnTo = 1; }
+    if (t > NOOR.dawn && !this.risen) { this.risen = true; this.onrise?.(); }
+    if (t > NOOR.length) { this.born = 0; this.lit = 1; this.dawnTo = +!this.dark; this.letter(); this.onopen?.(); }
   }
 
   panels(open, over = -1) {
@@ -156,24 +193,20 @@ class Isle {
     if (this.ready) { this.letter(); this.draw(); }
   }
 
+  // The logo, as large as the sky allows. Red is the fill, green the pencil outline.
   letter() {
-    const c = this.sheet ||= document.createElement('canvas'), W = c.width = this.canvas.width, H = c.height = this.canvas.height, g = c.getContext('2d');
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-    const rows = this.tall ? ['NOOR', 'FAREED'] : ['NOOR FAREED'], [, sy, , oy] = this.cover;
-    const top = H * (this.tall ? .035 : .06), low = ((this.tall ? .50 : .565) - oy) / sy * H, gap = this.tall ? H * .022 : 0;
-    g.font = '800 400px "Smooch Sans"'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-    const box = rows.map(r => g.measureText(r)), wide = box.map(b => b.actualBoundingBoxLeft + b.actualBoundingBoxRight), high = box.map(b => b.actualBoundingBoxAscent);
-    let k = wide.map(w => W * (this.tall ? .9 : .94) / w);
-    const total = k.reduce((a, s, i) => a + s * high[i], 0) + gap * (rows.length - 1), fit = Math.min(1, (low - top) / total);
-    let y = top + Math.max(0, this.tall ? 0 : (low - top - total * fit) * .35);
-    rows.forEach((r, i) => {
-      const s = k[i] * fit; y += high[i] * s;
-      g.setTransform(s, 0, 0, s, (W - wide[i] * s) / 2 + box[i].actualBoundingBoxLeft * s, y);
-      g.fillStyle = '#f00'; g.fillText(r, 0, 0);
-      g.strokeStyle = '#0f0'; g.lineWidth = 2.6 * this.d / s; g.strokeText(r, 0, 0);
-      g.lineWidth = 1.1 * this.d / s; g.strokeText(r, 3.5 * this.d / s, -3 * this.d / s);
-      y += gap;
-    });
+    const c = this.sheet ||= document.createElement('canvas'), W = this.canvas.width, H = this.canvas.height, [, sy, , oy] = this.cover;
+    const top = H * (this.tall ? .06 : .07), low = ((this.tall ? .52 : .585) - oy) / sy * H, s = Math.min(W * (this.tall ? .9 : .92) / 387, (low - top) / 100);
+    this.place = { s, x: (W - 387 * s) / 2, y: top + (low - top - 100 * s) * (this.tall ? .5 : .4) };
+    const peak = (.456 - oy) / sy * H, n = Math.min(peak * .0056, W * .0046), mid = ((.5 - this.cover[2]) / this.cover[0]) * W;   // first the letter alone, standing on the summit
+    this.near = { s: n, x: mid - 50 * n, y: peak - 96 * n };
+    if (this.born) return;
+    c.width = W; c.height = H; const g = c.getContext('2d'), line = new Path2D(NOOR.outline), p = this.place;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.setTransform(s, 0, 0, s, p.x, p.y);
+    NOOR.letters(g, '#f00');
+    g.strokeStyle = '#0f0'; g.lineJoin = 'round'; g.lineWidth = 2.6 * this.d / s; g.stroke(line);
+    g.translate(3.5 * this.d / s, -3 * this.d / s); g.lineWidth = 1.1 * this.d / s; g.stroke(line);
+    this.sun = { x: (p.x + 268 * s) / this.d, y: (p.y + 50 * s) / this.d, r: 50 * s / this.d };
     this.set('T', c);
   }
 
@@ -183,17 +216,18 @@ class Isle {
     let busy = !calm.matches;
     this.now = this.now.map((a, i) => { const d = this.want[i] - a; if (Math.abs(d) < .002) return this.want[i]; busy = true; return a + d * .11; });
     this.at += (this.aim - this.at) * .07;
+    const dusk = this.dawnTo - this.dawn; if (dusk) { this.dawn = Math.abs(dusk) < .012 ? this.dawnTo : this.dawn + Math.sign(dusk) * .012; busy = true; }
     this.draw(); if (busy) this.run();
   }
   draw() {
     if (!this.ready || this.lost) return;
-    const gl = this.gl, l = this.l, f = this.film;
-    if (f && f.readyState > 1 && this.now[0] > .01) { if (f.currentTime !== this.last) { this.set('V', f); this.last = f.currentTime; } this.moving = Math.min(1, this.moving + .03); }
+    const gl = this.gl, l = this.l, f = this.film; if (this.born) this.opening();
+    if (f && this.dawn === this.dawnTo && !this.born && f.readyState > 1 && this.now[0] > .01) { if (f.currentTime !== this.last) { this.set('V', f); this.last = f.currentTime; } this.moving = Math.min(1, this.moving + .03); }
     const e = this.edges();
     gl.uniform4fv(l.cover, this.cover); gl.uniform3fv(l.edge, e); gl.uniform3fv(l.gutter, this.gutter);
-    gl.uniform3fv(l.name, this.dark ? [.93, .95, 1] : [1, 1, 1]);
+    gl.uniform3f(l.sun, this.sun.x, this.sun.y, this.sun.r); gl.uniform1f(l.dawn, this.dawn); gl.uniform1f(l.lit, this.lit);
     gl.uniform1f(l.slant, this.slant); gl.uniform1f(l.gut, this.gut); gl.uniform1f(l.px, .75 / this.canvas.width);
-    gl.uniform1f(l.t, calm.matches ? 0 : performance.now() / 1000 % 600); gl.uniform1f(l.moving, this.moving); gl.uniform1f(l.letters, 1);
+    gl.uniform1f(l.t, calm.matches ? 0 : performance.now() / 1000 % 600); gl.uniform1f(l.moving, this.moving);
     gl.uniform2f(l.shift, this.at * .006, 0); gl.uniform2f(l.size, this.w, this.h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.onpanels(this.now);

@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Noor Fareed portfolio</title>
-<meta name="claude:search" content="Portfolio website of Noor Fareed, a senior 3D visualizer in Dubai who makes themes, storyboards, films, manga and campaigns with AI. It opens on one island drawn four ways in slanted panels that widen under the pointer. Visitors play a storyboard that turns into film, switch a hall between four themes, page through a right-to-left manga, stretch an advert to any format, drag the sun across a room and browse interior renders. Very visual, full-screen pictures, little text.">
-<meta name="description" content="Noor Fareed is a senior 3D visualizer in Dubai, making themes, storyboards, films, manga and campaigns for places, with AI.">
+<meta name="claude:search" content="Portfolio website of Noor Fareed, an AI creative designer in Dubai who makes themes, storyboards, films, manga and campaigns with AI. It opens with the Noor logo: a light rises, writes the word and turns an island from night to day. The island is then drawn four ways in slanted panels. Below: a brand chapter, a storyboard that turns into film, a hall in four themes, a manga, a resizable advert, a room lit by a sun you drag, and interior renders. Full-screen pictures, little text.">
+<meta name="description" content="Noor Fareed is an AI creative designer in Dubai, making themes, storyboards, films, manga and campaigns for places.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta property="og:title" content="Noor Fareed, 3D visualizer in Dubai">
+<meta property="og:title" content="Noor Fareed, AI creative designer in Dubai">
 <meta property="og:description" content="One island, told as a film, a storyboard, a manga and a campaign.">
 <meta property="og:image" content="assets/isle/share.jpg">
+<link rel="icon" href="assets/brand/noor-icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/smooch-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/island.css">
@@ -18,13 +19,22 @@
   const root = document.documentElement;
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.time = dark ? 'night' : 'day';
+  // The logo opens the page once a visit. It never plays for reduced motion or a link into the page.
+  let seen = null; try { seen = sessionStorage.getItem('noor-opened'); } catch {}
+  if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 9000);
+  }
 }
 </script>
 </head>
 <body>
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <symbol id="noor" viewBox="0 0 387 100"><path d="M0 100V50a50 50 0 0 1 100 0V100H72V50a22 22 0 0 0-44 0V100zM109 50a50 50 0 1 1 100 0a50 50 0 1 1-100 0zm28 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0zM327 100V50a50 50 0 0 1 50-50h10v28h-10a22 22 0 0 0-22 22V100z" fill="currentColor"/><circle class="light" cx="268" cy="50" r="50"/></symbol>
+  <symbol id="noor-n" viewBox="0 0 100 100"><path d="M0 100V50a50 50 0 0 1 100 0V100H72V50a22 22 0 0 0-44 0V100z" fill="currentColor"/><circle class="light" cx="50" cy="82" r="18"/></symbol>
+</svg>
 
 <header class="bar" id="bar">
-  <a class="mark" href="#top">Noor Fareed</a>
+  <a class="mark" href="#top" aria-label="Noor, back to the top"><svg class="noor" aria-hidden="true"><use href="#noor"/></svg></a>
   <nav aria-label="Main">
     <a href="#board">Storyboard</a>
     <a href="#themes">Themes</a>
@@ -38,6 +48,7 @@
   <button id="menuOpen" class="pill menu-open" type="button" popovertarget="menu">Menu</button>
 </header>
 <div id="menu" popover>
+  <svg class="noor" aria-hidden="true"><use href="#noor"/></svg>
   <a href="#board">Storyboard</a><a href="#themes">Themes</a><a href="#manga">Manga</a><a href="#campaign">Campaign</a><a href="#rooms">Interiors</a><a href="#work">Renders</a><a href="#about">About</a><a href="#contact">Contact</a>
   <button class="pill" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
 </div>
@@ -48,12 +59,35 @@
   <div class="stage" id="isle">
     <img class="isle-day" src="assets/isle/film-s.webp" srcset="assets/isle/film-s.webp 1280w, assets/isle/film.webp 2400w" sizes="100vw" width="2400" height="1960" alt="A small green island with one steep ridged mountain, a thatched house on its headland and a sailing canoe in the lagoon." fetchpriority="high">
     <canvas aria-hidden="true"></canvas>
-    <h1>Noor Fareed</h1>
+    <h1><svg class="noor" aria-hidden="true"><use href="#noor"/></svg><span class="unseen">Noor Fareed</span></h1>
   </div>
   <div class="media" id="media" role="group" aria-label="See the island as">
     <button type="button" aria-pressed="false">Film</button><button type="button" aria-pressed="false">Storyboard</button><button type="button" aria-pressed="false">Manga</button><button type="button" aria-pressed="false">Poster</button>
   </div>
-  <p class="band-x hero-role"><strong>Senior 3D visualizer in Dubai.</strong> I take a place from first theme to storyboard, film, manga and campaign, and I build with AI.</p>
+  <p class="band-x hero-role"><strong>Noor Fareed, AI creative designer in Dubai.</strong> I use AI to take a place from first theme to storyboard, film, manga and campaign.</p>
+</section>
+
+<section id="brand" class="brand" data-pal="amber">
+  <div class="brand-top">
+  <canvas id="markFilm" role="img" aria-label="The Noor logo draws itself: a light drops into a bowl, the bowl turns over into an n, and the light rolls out to become the second o."></canvas>
+  <div class="band brand-text">
+    <h2>Noor means light</h2>
+    <div>
+      <p>So the logo has a light in it. Turn the n over and it becomes <span lang="ar">ن</span>, the first letter of <span lang="ar">نور</span>, with the light as its dot. It can be the sun over an island, a lamp on a shelf or the last thing on a screen.</p>
+      <button id="markAgain" class="pill" type="button">Play the logo again</button>
+    </div>
+  </div>
+  </div>
+  <div class="proofs">
+    <figure class="p-dune"><video id="dune" src="assets/brand/dune.mp4" poster="assets/brand/dune.webp" width="1920" height="1080" muted playsinline preload="none" aria-label="The logo as steel letters taller than a person on a desert dune at dusk. The second o is a glass globe that lights up like a small sun."></video></figure>
+    <figure><img src="assets/brand/wall.webp" width="1100" height="1375" alt="The logo as sunlight falling on a terracotta wall, the second o amber." loading="lazy"></figure>
+    <figure><img src="assets/brand/sign.webp" width="1100" height="1375" alt="A round shop sign beside a studio door: the letter n with an amber lamp between its feet." loading="lazy"></figure>
+    <figure><img src="assets/brand/cards.webp" width="1100" height="1375" alt="Business cards on black stone: the word in white with an amber foil light, and the Arabic letter on amber paper." loading="lazy"></figure>
+    <figure class="p-lamp"><img src="assets/brand/lamp-off.webp" width="1500" height="844" alt="The Arabic letter as a black table lamp on a stone shelf." loading="lazy"><img class="lit" src="assets/brand/lamp-on.webp" width="1500" height="844" alt="" loading="lazy"><button id="lamp" class="pill on-image" type="button" aria-pressed="false">Turn the light on</button></figure>
+    <figure><img src="assets/brand/pool.webp" width="1500" height="844" alt="The letter n as a monumental black arch at the end of a pool at dusk, with a glowing sphere between its feet." loading="lazy"></figure>
+    <figure class="p-cinema"><img src="assets/brand/cinema.webp" width="2200" height="1238" alt="The logo on the screen of an empty old cinema." loading="lazy"><canvas id="screenFilm" aria-hidden="true"></canvas></figure>
+  </div>
+  <p class="band-x proof-note">The logo is drawn once, in code. The objects and places are AI pictures made from that drawing.</p>
 </section>
 
 <section id="board" class="board" data-pal="screen">
@@ -225,14 +259,14 @@
     <div class="who">
       <img src="assets/about/noor-fareed.webp" width="320" height="320" alt="Portrait of Noor Fareed." loading="lazy">
       <h2>Noor Fareed Jagabar</h2>
-      <p>More than ten years of photoreal renders, VR walkthroughs and animation for hotels, homes and restaurants. Now I also make the marketing around them: themes, storyboards, films, manga and campaign content.</p>
+      <p>I work mostly with AI now: themes, storyboards, films, manga and campaign content for projects. Behind it are more than ten years of photoreal renders, VR walkthroughs and animation for hotels, homes and restaurants, so I know what a room should look like before AI draws it.</p>
       <p>Speaks English and Tamil fluently, and basic Malay.</p>
     </div>
     <div>
       <ol class="jobs">
         <li style="--from:40%;--to:100%">
-          <h3>Senior 3D visualizer, XBD Design</h3><p class="when">2018 to now, Dubai</p>
-          <p>Renders, VR panoramas and AI-assisted animation for high-profile hospitality projects. Brought in AI tools for materials and lighting that cut rendering time by 25%. Trained junior visualizers in AI and VR.</p>
+          <h3>AI creative designer, XBD Design</h3><p class="when">2018 to now, Dubai</p>
+          <p>AI storyboards, themes, films, manga and marketing content for hospitality projects. Joined as senior 3D visualizer, brought in AI tools for materials and lighting that cut rendering time by 25%, and trained the junior team in AI and VR.</p>
         </li>
         <li style="--from:21.7%;--to:36.7%">
           <h3>3D visualizer, Soltis Interiors</h3><p class="when">2015 to 2017, Dubai</p>
@@ -269,7 +303,8 @@
   </div>
 </section>
 <footer class="band colophon" data-pal="night">
-  <p>How this page was made. Tide House is an invented project: its island, themes, manga, adverts and people were all generated with AI. In the interiors, everything marked as a relight, redesign, process stage or film was generated from my own renders; the images under Renders are my finished work. Pictures and motion come from Higgsfield, depth maps from Depth Anything, and the code was written with Claude Code in plain HTML, CSS and WebGL.</p>
+  <svg class="noor" role="img" aria-label="Noor"><use href="#noor"/></svg>
+  <p>How this page was made. The Noor logo is drawn in code; its mock-ups were generated with AI from that drawing. Tide House is an invented project: its island, themes, manga, adverts and people were all generated with AI. In the interiors, everything marked as a relight, redesign, process stage or film was generated from my own renders; the images under Renders are my finished work. Pictures and motion come from Higgsfield, depth maps from Depth Anything, and the code was written with Claude Code in plain HTML, CSS and WebGL.</p>
 </footer>
 
 </main>
@@ -284,6 +319,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/noor.js"></script>
 <script src="js/isle.js"></script>
 <script src="js/story.js"></script>
 <script src="js/site.js"></script>
