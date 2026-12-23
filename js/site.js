@@ -21,7 +21,7 @@ const phone = matchMedia('(max-width: 700px)').matches;
 const room = new Stage($('#room'), { depth: 'assets/depth/sol-living.webp', focus: [phone ? .27 : .5, .42], strength: .022 });
 const time = $('#time'), knob = $('#knob'), clock = $('#clock'), sun = $('#sun');
 let p = root.dataset.time === 'night' ? 3 : 0;   // 0 day, 1 sunset, 2 dusk, 3 night
-let sweep = null, settle = 0, rest = 0, sharpFor = -1;
+let sweep = null, settle = 0, rest = 0, sharpFor = -1, sky = '';
 
 const between = (key, q) => {
   const i = Math.min(2, Math.floor(q)), f = q - i, a = times[i][key], b = times[i + 1][key];
@@ -37,6 +37,7 @@ function setTime(q) {
   p = clamp(q, 0, 3);
   const now = times[Math.round(p)];
   if (root.dataset.time !== now.id) root.dataset.time = now.id;
+  if (sky !== hour(p)) { sky = hour(p); if (room.ready && room.u.text) letter(); }
   if (room.el.classList.contains('flat')) $('.for-day').src = `assets/hero/${now.id}.webp`;
   sun.style.setProperty('--x', p / 3);
   sun.style.setProperty('--y', height(p) / 40);
@@ -122,7 +123,8 @@ function travel(to, ms, then) {
     return true;
   };
   room.touch();
-  if (!room.ready || !room.seen) { const go = () => { if (sweep && !(room.ready && room.seen)) { sweep(); requestAnimationFrame(go); } }; go(); }
+  // The room only draws while it is on screen; the page keeps the time moving when it is not.
+  const mine = sweep, go = () => { if (sweep !== mine) return; if (!room.ready || !room.seen) sweep(); requestAnimationFrame(go); }; go();
 }
 const stopSweep = () => { sweep = null; };
 
@@ -154,26 +156,22 @@ clock.addEventListener('click', () => { const k = (Math.round(p) + 1) % 4; trave
 const themed = new MutationObserver(() => { const t = root.dataset.theme; if (t) travel(t === 'dark' ? 3 : 0, 900); });
 themed.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
-// The name is drawn once, flat, and the shader stands it in the room.
+// The time is drawn flat, and the shader stands it in the room behind the furniture.
 const sheet = document.createElement('canvas'), haze = document.createElement('canvas'), mid = document.createElement('canvas');
 function letter() {
-  const W = sheet.width = room.canvas.width, H = sheet.height = room.canvas.height, c = sheet.getContext('2d');
+  const W = sheet.width = Math.round(room.canvas.width * .7), H = sheet.height = Math.round(room.canvas.height * .7), c = sheet.getContext('2d');
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff';
-  const tall = W / H < .95, rows = tall ? ['NOOR', 'FAREED'] : ['NOOR FAREED'];
-  const [, sy, , oy] = room.cover, dpr = W / room.w;
-  const top = Math.max((.135 - oy) / sy * H, 76 * dpr), bottom = (.645 - oy) / sy * H;
-  const gap = tall ? H * .03 : 0, each = (bottom - top - gap * (rows.length - 1)) / rows.length;
-  c.font = `${tall ? 320 : 260} 400px "Smooch Sans"`; c.textBaseline = 'alphabetic';
-  const boxes = rows.map(r => c.measureText(r));
-  const wide = Math.max(...boxes.map(b => b.actualBoundingBoxLeft + b.actualBoundingBoxRight));
-  const sx = Math.min(W * (tall ? .88 : .9) / wide, each / boxes[0].actualBoundingBoxAscent * 1.1);
-  rows.forEach((r, i) => {
-    const b = boxes[i], k = each / (b.actualBoundingBoxAscent + b.actualBoundingBoxDescent);
-    c.setTransform(sx, 0, 0, k, (W - wide * sx) / 2 + b.actualBoundingBoxLeft * sx, top + i * (each + gap) + b.actualBoundingBoxAscent * k);
-    c.fillText(r, 0, 0);
-  });
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  // A soft copy for the light the letters throw on the room at night.
+  const [, sy, , oy] = room.cover, dpr = W / room.w, tall = W / H < .95;
+  const top = Math.max((.135 - oy) / sy * H, 76 * dpr), low = (.645 - oy) / sy * H;
+  c.font = '300 400px "Smooch Sans"'; c.fontVariantCaps = 'normal'; c.textBaseline = 'alphabetic';
+  const b = c.measureText('00:00'), wide = b.width, high = b.actualBoundingBoxAscent;
+  const k = Math.min(W * (tall ? .9 : .8) / wide, (low - top) / high);
+  // Every digit sits in its own fixed column, so the clock does not jump about.
+  c.setTransform(k, 0, 0, k, (W - wide * k) / 2, top + high * k); c.textAlign = 'center';
+  const zero = c.measureText('0').width, colon = c.measureText(':').width; let x = 0;
+  for (const ch of sky || hour(p)) { const w = ch === ':' ? colon : zero; c.fillText(ch, x + w / 2, 0); x += w; }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = 'left';
+  // A soft copy for the light the numbers throw on the room at night.
   mid.width = 96; mid.height = Math.round(96 * H / W); haze.width = W >> 2; haze.height = H >> 2;
   const m = mid.getContext('2d'), h = haze.getContext('2d');
   m.imageSmoothingQuality = h.imageSmoothingQuality = 'high';
@@ -186,20 +184,24 @@ function letter() {
 
 room.started.then(async ok => {
   if (!ok) { room.el.classList.add('flat'); setTime(p); return; }
-  const [mask] = await Promise.all([picture('assets/depth/sol-mask.webp'), document.fonts.load('260 100px "Smooch Sans"')]);
+  const [mask] = await Promise.all([picture('assets/depth/sol-mask.webp'), document.fonts.load('300 100px "Smooch Sans"')]);
   room.set('M', mask);
   room.u.text = 1;
   room.hooks.push(letter);
   const frames = fetchFrames();
   const wait = setInterval(() => { if (room.ready) { clearInterval(wait); letter(); room.touch(); } else room.touch(); }, 60);
   await frames;
-  // Once: let the sun run by itself, then hand it over.
-  if (calm.matches || scrollY > innerHeight * .4 || touched) return;
-  if (p < .01) travel(3, 5200, () => setTimeout(() => { if (!touched) travel(1, 2600); }, 500));
-  else if (p > 2.99) travel(1, 3800, () => setTimeout(() => { if (!touched) travel(2, 1600); }, 500));
+  // Once, when the room is in view: let the sun run by itself, then hand it over.
+  if (calm.matches || touched) return;
+  const show = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; show.disconnect(); if (touched) return;
+    if (p < .01) travel(3, 5200, () => setTimeout(() => { if (!touched) travel(1, 2600); }, 500));
+    else if (p > 2.99) travel(1, 3800, () => setTimeout(() => { if (!touched) travel(2, 1600); }, 500));
+  }, { threshold: .6 });
+  show.observe(room.el);
 });
 let touched = false;
-for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { if (!touched) { touched = true; if (ev === 'wheel' || ev === 'touchstart') { if (sweep) travel(Math.round(p), 500); } } }, { passive: true, capture: true });
+for (const el of [$('#rooms'), clock]) for (const ev of ['pointerdown', 'keydown']) el.addEventListener(ev, () => { touched = true; }, true);
 setTime(p);
 
 /* ---------- One room, twelve briefs ---------- */

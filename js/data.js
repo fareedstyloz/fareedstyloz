@@ -91,3 +91,60 @@ const more = [
   ]}
 ];
 
+
+// Island film: what the board says, the camera move drawn on it, and the line under it.
+const shotList = [
+  { move: 'in', note: 'Drone, drifting closer', text: 'Sunrise. One boat.', alt: 'Fishing boat on a calm sea at sunrise' },
+  { move: 'right', note: 'Top shot, sail with it', text: 'Straight down over the reef.', alt: 'Sailing outrigger over a clear reef, seen from above' },
+  { move: 'follow', note: 'Follow the diver', text: 'Then under it.', alt: 'Diver gliding over coral in shafts of light' },
+  { move: 'hold', note: 'Close, camera still', text: 'Hands that know the work.', alt: 'Hands weaving a palm basket' },
+  { move: 'hold', note: 'Long lens, hold the look', text: 'Somebody has noticed us.', alt: 'Black lemur with orange eyes holding a twig' },
+  { move: 'in', note: 'Slow push in', text: 'The first quiet minute.', alt: 'Person in a white robe at a round window above the sea' },
+  { move: 'right', note: 'Slide along the table', text: 'Everyone stays for dinner.', alt: 'Friends and family at a candlelit table by the sea' },
+  { move: 'out', note: 'Pull back, let it go', text: 'Moonrise. The same boat.', alt: 'Outrigger drifting under a full moon' }
+];
+
+const themeList = [
+  { id: 'tide', name: 'Low tide', text: 'Arrive barefoot. The floor keeps the shape of the last tide, and your key is tied to a shell.', mats: [['#e9e4da', 'Foam linen'], ['#cdc4b8', 'Oyster shell'], ['#a9ccc3', 'Sea glass'], ['#b89a72', 'Rope'], ['#7d644f', 'Driftwood']] },
+  { id: 'spice', name: 'Spice boat', text: 'The hall is a ship’s hull. Every drawer behind the desk smells of somewhere on the route.', mats: [['#e0a63a', 'Turmeric plaster'], ['#c9582b', 'Paprika block print'], ['#b06a45', 'Beaten copper'], ['#8b3a24', 'Clay tile'], ['#4b2919', 'Clove teak']] },
+  { id: 'moon', name: 'Moon garden', text: 'Check in after dark. Nothing here opens before the flowers do.', mats: [['#eef0f4', 'Petal'], ['#a9adb5', 'Silver leaf'], ['#77657f', 'Lilac velvet'], ['#2c4166', 'Indigo limewash'], ['#15171d', 'Mica stone']] },
+  { id: 'coral', name: 'Coral court', text: 'Lunch goes on until sunset. The scallops start at the gate and end at the plates.', mats: [['#fff4ef', 'Scalloped tile'], ['#f28c80', 'Coral plaster'], ['#d8301f', 'Tomato lacquer'], ['#8e1230', 'Raspberry cord'], ['#1f9fb0', 'Turquoise enamel']] }
+];
+
+// The manga. Panels sit on a 100 by 100 page; `cut` slants an edge like a drawn gutter.
+// talk: [kind, text, x, y, width]. Kinds: box (narration), say, shout, think. sfx: [text, x, y, size, turn, colour]
+const mangaPages = [
+  { cover: true },
+  { panels: [
+    { img: '1a', at: [0, 0, 100, 31], alt: 'A desert city of dark towers at night. One window is lit.', talk: [['box', 'Every night, one window stayed lit.', 4, 70, 44]] },
+    { img: '1b', at: [44, 33, 56, 67], alt: 'Mira at her desk among piles of house drawings.', talk: [['box', 'Mira drew houses.', 48, 4, 46], ['box', 'Hundreds of them. Nobody ever stood in one.', 5, 80, 56]] },
+    { img: '1c', at: [0, 33, 42, 67], alt: 'Her hand finishing a drawing of a small thatched house with no ground under it.', talk: [['think', 'And you. Where do you go?', 14, 9, 68]] } ] },
+  { panels: [
+    { img: '2a', at: [0, 0, 100, 27], alt: 'A white seabird with long tail feathers lands on the open window.', sfx: [['バサッ', 62, 22, 11.5, -8, '#fff']] },
+    { img: '2b', at: [0, 28.5, 100, 15.5], alt: 'Mira’s eyes, wide open.', pos: '50% 34%' },
+    { img: '2c', at: [47, 45.5, 53, 54.5], cut: 'l', alt: 'The bird snatches the pencil out of her hair.', talk: [['shout', 'My pencil!', 44, 70, 50]] },
+    { img: '2d', at: [0, 45.5, 50, 54.5], cut: 'r', alt: 'Mira leans out of the tower window as the bird flies off with the pencil.', talk: [['shout', 'Come back!', 50, 11, 41]] } ] },
+  { panels: [
+    { img: '3', at: [0, 0, 100, 100], alt: 'Mira in a small outrigger climbs a huge wave after the bird.', talk: [['box', 'So she went after it.', 6, 90, 40]], sfx: [['ザザーン', 7, 4, 17, 0, '#fff', 'v']] } ] },
+  { panels: [
+    { img: '4a', at: [0, 0, 100, 34], alt: 'An empty island with one steep mountain rises ahead of her canoe.', talk: [['box', 'An island. It was on no chart.', 4, 8, 34]] },
+    { img: '4b', at: [48, 35.5, 52, 64.5], pos: '70% 50%', alt: 'Bare feet step from the canoe into clear shallow water.', talk: [['box', 'No jetty. No roof. No one.', 5, 7, 50]] },
+    { img: '4c', at: [0, 35.5, 46.5, 64.5], alt: 'Her pencil stands upright in the wet sand. The bird waits beside it.', talk: [['say', 'You want me to draw?', 40, 9, 54]] } ] },
+  { panels: [
+    { img: '5a', at: [0, 0, 100, 34], alt: 'Mira kneels and draws one long line in the wet sand. The line begins to glow.', talk: [['box', 'One line.', 77, 9, 18]] },
+    { img: '5b', at: [40, 35.5, 60, 64.5], cut: 'l', alt: 'Huge timber beams tear upward out of the sand.', sfx: [['ゴゴゴ', 68, 4, 17, 0, '#fff', 'v']] },
+    { img: '5c', at: [0, 35.5, 45, 64.5], cut: 'r', alt: 'Mira looks up in wonder.', pos: '62% 50%', talk: [['say', 'It stands.', 6, 8, 40]] } ] },
+  { panels: [
+    { img: '6b', at: [0, 0, 100, 38], alt: 'A black tide smashes the half-built house while Mira runs.', talk: [['box', 'Then the tide came in.', 60, 76, 36]], sfx: [['ドドーン', 3, 5, 15, -6, '#fff']] },
+    { img: '6a', at: [51, 39.5, 49, 60.5], alt: 'Soaked, the pencil between her teeth, Mira ties up her hair.', talk: [['think', 'Fine.', 8, 6, 30]] },
+    { img: '6c', at: [0, 39.5, 49.5, 60.5], alt: 'She leaps from rock to rock, drawing the glowing outline of a house in the air.', talk: [['box', 'She drew one the sea would want to keep.', 5, 82, 72]] } ] },
+  { spread: 'right', panels: [{ img: '7', at: [0, 0, 100, 100], pos: '100% 50%', wide: true, alt: 'A full moon over calm water. The white bird crosses it.', sfx: [['シーン', 66, 63, 9, 0, '#fff']] }] },
+  { spread: 'left', panels: [{ img: '7', at: [0, 0, 100, 100], pos: '0% 50%', wide: true, alt: 'The thatched house stands on its headland, every window lit. Mira leans on the rail.', talk: [['box', 'That night the sea came up to the door.', 6, 5, 52], ['box', 'And stopped.', 62, 91, 30]] }] },
+  { panels: [
+    { img: '9a', at: [0, 0, 100, 40], alt: 'Morning. Mira and the bird sit on the edge of the deck.', talk: [['box', 'It has been standing ever since.', 62, 9, 34]] },
+    { img: '9b', at: [0, 41.5, 100, 58.5], alt: 'Mira, arms wide, laughing in the sunlit timber room.', talk: [['say', 'Well? Come and stand in it.', 47, 5, 36]] } ] },
+  { end: true }
+];
+
+const adFormats = [['Billboard', 21 / 9], ['Film', 16 / 9], ['Square', 1], ['Post', 4 / 5], ['Story', 9 / 16]];
+const reelList = [['split', 'Look<br>under it.', 'Under and over the waterline, with the island behind'], ['bird', 'Follow the bird.', 'White tropicbird gliding over the lagoon'], ['lamp', 'The light is on.', 'The thatched house lit up at night']];
