@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noor Fareed portfolio</title>
+<meta name="claude:search" content="Portfolio website of Noor Fareed, a senior 3D visualizer and interior designer in Dubai who works with AI. Visitors drag the sun across a Dubai living room to relight it from day to night, switch one villa room between twelve AI redesigns, scroll a stair hall from sketch to finished render, watch films made from stills, and browse project renders. Full-screen architectural images; the page's colours follow the time of day.">
+<meta name="description" content="Noor Fareed is a senior 3D visualizer and interior designer in Dubai, working with AI to relight, redesign and animate architectural renders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Noor Fareed, 3D visualizer in Dubai">
+<meta property="og:description" content="Drag the sun across the room.">
+<meta property="og:image" content="assets/hero/dusk.webp">
+<link rel="preload" href="assets/fonts/smooch-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+// The page wears the time of day. Pick the first one before anything paints.
+{
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.time = dark ? 'night' : 'day';
+}
+</script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#top">Noor Fareed</a>
+  <nav aria-label="Main">
+    <a href="#ai">AI work</a>
+    <a href="#work">Renders</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button id="clock" class="clock" type="button"><i class="orb" aria-hidden="true"></i><span>16:10</span></button>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <div class="stage" id="room">
+    <img class="for-day" src="assets/hero/day.webp" width="2240" height="1265" alt="A curved living room high above Dubai, with a cream sofa, a marble dining table and Burj Khalifa in the window." fetchpriority="high">
+    <img class="for-night" src="assets/hero/night.webp" width="2240" height="1265" alt="" aria-hidden="true">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Noor Fareed</h1>
+  </div>
+  <div class="hero-foot">
+    <p class="role">Senior 3D visualizer and interior designer in Dubai, working with AI. <strong>Drag the sun to relight the room.</strong></p>
+    <div class="sun" id="sun">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path id="arc" d=""/><path class="horizon" d="M0 30H100"/></svg>
+      <div class="knob" id="knob" aria-hidden="true"><output>16:10</output><i class="orb"></i></div>
+      <input id="time" type="range" min="0" max="300" value="0" step="1" aria-label="Time of day in the room">
+      <div class="stops">
+        <button type="button" data-p="0"><b>Day</b><small>AI relight</small></button>
+        <button type="button" data-p="1"><b>Sunset</b><small>AI relight</small></button>
+        <button type="button" data-p="2"><b>Dusk</b><small>My original</small></button>
+        <button type="button" data-p="3"><b>Night</b><small>AI relight</small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band intro">
+  <p class="lead">I have made photoreal images of hotels, homes and restaurants for more than ten years. AI now works beside me at every stage: sketching, relighting, changing materials, adding motion and writing code.</p>
+  <dl class="facts">
+    <div><dt>25%</dt><dd>less rendering time at XBD Design, using AI for materials and lighting</dd></div>
+    <div><dt>30</dt><dd>AI pieces on this page, every one made from my own renders</dd></div>
+    <div><dt>3</dt><dd>Dubai studios since 2012, from walkthroughs to VR panoramas</dd></div>
+  </dl>
+</section>
+
+<section id="ai" class="briefs">
+  <div class="band head">
+    <h2>One room, twelve briefs</h2>
+    <p>I rendered this villa living room once. AI then redesigned it twelve times from the same camera. The pit, the steps and the windows stay put while materials, furnishing and light change.</p>
+  </div>
+  <div class="stage wide" id="briefs">
+    <img src="assets/briefs/original.webp" width="2000" height="1129" alt="Sunken living room in pale stone and oak, the original render." loading="lazy">
+    <canvas aria-hidden="true"></canvas>
+    <button id="hold" class="pill on-image" type="button" aria-pressed="false">Show my original</button>
+  </div>
+  <div class="band brief-panel">
+    <div class="picker" id="picker" role="radiogroup" aria-label="Choose a design"></div>
+    <div class="brief-text" aria-live="polite">
+      <h3 id="briefName"></h3>
+      <div id="swatches" class="swatches" aria-label="Colours sampled from the image"></div>
+      <p id="briefText"></p>
+    </div>
+  </div>
+</section>
+
+<section class="line" id="line">
+  <div class="sticky">
+    <div class="stage" id="lineStage">
+      <img src="assets/line/render.webp" width="2000" height="1129" alt="A villa hall with a white ribbon stair, slatted oak screen and a green pouf." loading="lazy">
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="line-foot">
+      <div>
+        <h2>From line to light</h2>
+        <p>Keep scrolling. The finished render came first; AI worked back from it to draw the three stages before.</p>
+      </div>
+      <div class="steps" id="steps" role="group" aria-label="Jump to a stage">
+        <button type="button">Sketch</button><button type="button">Wireframe</button><button type="button">Clay</button><button type="button">Render</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="films">
+  <div class="band head">
+    <h2>Stills that move</h2>
+    <p>Nine short films. Each one starts from a single finished still, with no scene file and no animation render.</p>
+  </div>
+  <div class="strip" id="films" tabindex="0" role="region" aria-label="Films made from stills"></div>
+</section>
+
+<section class="dev">
+  <div class="band dev-grid">
+    <div class="stage" id="lens">
+      <img src="assets/work/cafe-room.webp" width="2000" height="1118" alt="Café with woven lamps, carved chairs and a green counter." loading="lazy">
+      <canvas aria-hidden="true"></canvas>
+      <button id="lensAll" class="pill on-image" type="button" aria-pressed="false">Show the whole depth map</button>
+    </div>
+    <div class="dev-text">
+      <h2>I develop with AI too</h2>
+      <p>This site is one of the pieces. I set the direction; AI wrote the code, relit the rooms and generated the films.</p>
+      <p>Move over the café to see it the way the code does. A depth model works out how far away every point is. That map lets a room shift as you move, puts my name behind the sofa and rolls new materials from front to back.</p>
+      <h3>What I can build for a project</h3>
+      <ul class="plain">
+        <li>A room your client can relight, from day to night</li>
+        <li>Material schemes they can switch live, from one camera</li>
+        <li>Short films from stills that are already approved</li>
+        <li>VR panoramas and real-time walkthroughs</li>
+        <li>A web page that presents all of it</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="work">
+  <div class="band head">
+    <h2>Renders</h2>
+    <p>Project images from my portfolio, shown as they were finished. Select any one to see it large.</p>
+  </div>
+  <div id="projects"></div>
+  <div class="band more" id="more"></div>
+</section>
+
+<section id="about" class="about">
+  <div class="band about-grid">
+    <div class="who">
+      <img src="assets/about/noor-fareed.webp" width="320" height="320" alt="Portrait of Noor Fareed." loading="lazy">
+      <h2>Noor Fareed Jagabar</h2>
+      <p>I make photoreal renders, VR walkthroughs and 3D animation for luxury hospitality, homes and commercial spaces. I also design: concepts, space planning, materials and colour.</p>
+      <p>Speaks English and Tamil fluently, and basic Malay.</p>
+    </div>
+    <div>
+      <ol class="jobs">
+        <li style="--from:40%;--to:100%">
+          <h3>Senior 3D visualizer, XBD Design</h3><p class="when">2018 to now, Dubai</p>
+          <p>Renders, VR panoramas and AI-assisted animation for high-profile hospitality projects. Brought in AI tools for materials and lighting that cut rendering time by 25%. Trained junior visualizers in AI and VR.</p>
+        </li>
+        <li style="--from:21.7%;--to:36.7%">
+          <h3>3D visualizer, Soltis Interiors</h3><p class="when">2015 to 2017, Dubai</p>
+          <p>Visuals and presentations, with early AI plugins. Shop drawings, bills of quantities and material samples, refined with clients and architects.</p>
+        </li>
+        <li style="--from:4.4%;--to:18.9%">
+          <h3>3D visualizer, Hestia Studios</h3><p class="when">2012 to 2014, Dubai</p>
+          <p>Walkthrough animations and renders.</p>
+        </li>
+      </ol>
+      <dl class="kit">
+        <div><dt>AI</dt><dd>AI-assisted rendering, relighting, generative concept sketching, upscaling, material and lighting optimisation, AI-sorted asset libraries, sites built with AI</dd></div>
+        <div><dt>Render</dt><dd>V-Ray, Corona, Lumion, D5 Render</dd></div>
+        <div><dt>Model</dt><dd>3ds Max, SketchUp, Blender, AutoCAD, Unreal Engine</dd></div>
+        <div><dt>Finish</dt><dd>Photoshop, Illustrator, After Effects, Premiere Pro</dd></div>
+        <div><dt>Study</dt><dd>Bachelor’s in multimedia animation, Mahatma Gandhi University, 2013. Advanced diploma in multimedia, Arena Animation, 2011.</dd></div>
+        <div><dt>Certificates</dt><dd id="certs"><a href="https://www.linkedin.com/in/noorfareed/" target="_blank" rel="noopener">Listed on my LinkedIn profile</a></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="band contact-grid">
+    <div>
+    <h2>Send me a still, a plan or an idea</h2>
+    <p class="mail"><a href="mailto:fareedstyloz1@gmail.com">fareedstyloz1@gmail.com</a> <button id="copy" class="pill" type="button">Copy address</button></p>
+    <p class="links">
+      <a href="https://www.linkedin.com/in/noorfareed/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/fareedstyloz/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://drive.google.com/drive/folders/1HkhUlTEvfRXwUthLq60Qmcu853Nqa533?usp=sharing" target="_blank" rel="noopener">Animation folder</a>
+    </p>
+    <p class="colophon">How this page was made. The 30 AI pieces are 3 relights, 12 redesigns, 3 process stages, 3 day-to-night sequences and 9 films, generated with Higgsfield from renders in my portfolio. Depth maps come from Depth Anything. The code was written with Claude Code, in plain HTML, CSS and WebGL. Type is Smooch Sans and DM Sans.</p>
+    </div>
+    <div class="views">
+      <img src="assets/work/villa-court-tall.webp" width="1049" height="2000" alt="Courtyard tree behind glass in the villa." loading="lazy">
+      <img src="assets/work/cafe-front-tall.webp" width="1049" height="2000" alt="Café shopfront in late sun." loading="lazy">
+      <img src="assets/work/sol-golf-tall.webp" width="1127" height="2000" alt="Golf terrace of the SOL tower at dusk." loading="lazy">
+      <img src="assets/work/sol-night-tall.webp" width="1055" height="2000" alt="SOL tower at night beside Burj Khalifa." loading="lazy">
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog id="viewer" aria-label="Image viewer">
+  <img alt="">
+  <p id="viewerText"></p>
+  <button class="pill" type="button" data-go="-1" aria-label="Previous image">Previous</button>
+  <button class="pill" type="button" data-go="1" aria-label="Next image">Next</button>
+  <button class="pill" type="button" data-close>Close</button>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
