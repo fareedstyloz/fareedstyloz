@@ -21,6 +21,9 @@
 <script>
   // Before the first paint: dark for the opening, and only for those who will see it.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
+  // Nobody is kept in the dark: the photograph and the words appear if the opening is late or a script goes missing.
+  setTimeout(() => document.documentElement.classList.remove('opening'), 8000);
+  const bare = () => { document.documentElement.classList.remove('opening'); document.documentElement.classList.add('bare'); };
 </script>
 <noscript><style>.key, #copy { display: none !important; }</style></noscript>
 </head>
@@ -52,8 +55,8 @@
 <p class="unseen" id="said" role="status"></p>
 
 <audio id="music" src="assets/music/noor.mp3" loop preload="none"></audio>
-<script src="js/logo.js"></script>
-<script src="js/intro.js"></script>
-<script src="js/page.js"></script>
+<script src="js/logo.js" onerror="bare()"></script>
+<script src="js/intro.js" onerror="bare()"></script>
+<script src="js/page.js" onerror="bare()"></script>
 </body>
 </html>

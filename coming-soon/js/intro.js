@@ -101,7 +101,8 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = src; });
+const fetched = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = src; });
+const picture = src => fetched(src).catch(() => new Promise(ok => setTimeout(ok, 500)).then(() => fetched(src + '?again')));   // a dropped connection gets a second try
 
 class Intro {
   // words: the elements whose text the picture draws. They stay in the page for reading aloud and for browsers without 3D.

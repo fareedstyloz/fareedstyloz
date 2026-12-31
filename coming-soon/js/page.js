@@ -68,7 +68,6 @@ if (intro.gl) {
   const font = Promise.race([letters, new Promise(ok => setTimeout(ok, 2500))]);
   Promise.all([font, intro.load(matchMedia('(max-width: 700px)').matches, !calm)].reverse()).then(() => { if (calm) { root.classList.remove('opening'); intro.draw(0, 0); } last = performance.now(); wake(); }).catch(flat);
   document.fonts?.ready.then(() => intro.resize());
-  setTimeout(() => root.classList.remove('opening'), 8000);   // never keep a visitor in the dark
 
   const place = e => { const r = stage.getBoundingClientRect(); hand.x = e.clientX - r.left; hand.y = e.clientY - r.top; hand.at = performance.now(); };
   const hurry = () => { if (intro.born) intro.pace = 4; };

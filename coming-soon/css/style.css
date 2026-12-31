@@ -41,6 +41,8 @@ footer > p { white-space: nowrap; }
 #sound[aria-pressed=true] { background: #ffb000; border-color: #ffb000; color: #16120f; }
 @media (hover: hover) { .pill:hover { background: #fff; } #copy:hover { color: #fff; } .key:hover { background: #fff; border-color: #fff; color: #16120f; } }
 
+.bare .key, .bare #copy { display: none; }
+
 /* While the light is still writing */
 footer > *, .words, .stage > img { transition: opacity .9s; }
 .opening footer > *, .opening .words, .opening .stage > img, .opening .stage > .noor { opacity: 0; }
