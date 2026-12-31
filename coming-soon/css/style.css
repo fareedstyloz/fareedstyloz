@@ -1,0 +1,65 @@
+@font-face { font-family: "Smooch Sans"; src: url(../assets/fonts/smooch-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(../assets/fonts/dm-sans.woff2) format("woff2"); font-weight: 100 1000; font-display: swap; }
+
+:root { color-scheme: dark; background: #050b1c; --gut: max(4vw, 18px); }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #050b1c; color: #fff; font: 17px/1.45 "DM Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+a { color: inherit; text-decoration-color: #ffb000; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.defs { position: absolute; }
+.unseen { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One screen: the picture, and a dark strip under it like the edge of a film */
+main { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100svh; min-height: 420px; }
+.stage { position: relative; overflow: hidden; }
+.stage > img, .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.stage > canvas { opacity: 0; } .live > canvas { opacity: 1; }
+.stage > .noor { position: absolute; left: 8%; top: 9%; width: 84%; aspect-ratio: 387 / 100; max-height: 46%; }
+
+/* The words are set here; the canvas reads their places and draws them in the material of each world */
+.words { position: absolute; inset: auto 0 clamp(14px, 3.4svh, 40px); text-align: center; pointer-events: none; font: 800 min(13.6vw, 25svh)/.8 "Smooch Sans", "Arial Narrow", "Roboto Condensed", sans-serif; }
+h1 { font: inherit; letter-spacing: -.018em; white-space: nowrap; }
+.words p { margin-top: .22em; font-size: max(.42em, 40px); line-height: 1; letter-spacing: 0; }
+.live > .noor, .live > .words { opacity: 0; }
+.stage:not(.live)::before { content: ""; position: absolute; z-index: 1; inset: 50% 0 0; background: linear-gradient(#04203000, #03202f80 50%, #03142bcc); } .stage:not(.live) > .words { z-index: 2; }
+
+#scene { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pinch-zoom; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#scene:focus-visible { outline: 4px solid #ffb000; outline-offset: -8px; border-radius: 0; }
+
+footer { display: flex; align-items: center; gap: 10px 3.4vw; padding: 13px var(--gut); background: #050b1c; }
+footer > p { white-space: nowrap; }
+.mail { margin-right: auto; }
+.mail a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+#copy { min-width: 44px; min-height: 44px; margin-left: 6px; padding: 0 8px; border: 0; background: none; color: #ffb000; font: inherit; font-weight: 600; cursor: pointer; }
+.keys { display: flex; flex: none; align-items: center; gap: 10px; }
+.pill { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 22px; border-radius: 99px; background: #ffb000; color: #16120f; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .25s; }
+.key { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1.5px solid #ffffff8c; border-radius: 50%; background: none; color: #fff; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
+.key svg { width: 24px; height: 24px; }
+.waves, [aria-pressed=true] .mute, .tri, .on .bars { display: none; } [aria-pressed=true] .waves, .on .tri { display: inline; }
+#sound[aria-pressed=true] { background: #ffb000; border-color: #ffb000; color: #16120f; }
+@media (hover: hover) { .pill:hover { background: #fff; } #copy:hover { color: #fff; } .key:hover { background: #fff; border-color: #fff; color: #16120f; } }
+
+/* While the light is still writing */
+footer > *, .words, .stage > img { transition: opacity .9s; }
+.opening footer > *, .opening .words, .opening .stage > img, .opening .stage > .noor { opacity: 0; }
+.opening .stage:not(.live)::before { background: none; }
+.opening .stage:not(.live)::after { content: ""; position: absolute; left: 50%; top: 24%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ffb000; opacity: 0; animation: waiting 1.4s .6s ease-in-out infinite; }
+@keyframes waiting { 50% { opacity: .9; } }
+
+@media (max-width: 1100px) {
+  footer { display: grid; grid: "studio keys" auto "mail keys" auto / 1fr auto; gap: 0 20px; padding: 8px var(--gut); font-size: 16px; }
+  footer > p:first-child { align-self: end; } .mail { grid-area: mail; margin: 0; } .keys { grid-area: keys; }
+}
+@media (max-width: 599px) {
+  footer { grid: "studio" auto "mail" auto "keys" auto / 1fr; padding-block: 10px 14px; }
+  .pill { flex: 1; justify-content: center; padding-inline: 14px; } #copy { margin-left: 2px; padding: 0 4px; }
+}
+@media (max-width: 380px) { .mail { font-size: 14.5px; } }
+@media (max-width: 860px) and (orientation: portrait) {
+  .words { font-size: min(24.5vw, 13.4svh); } h1 { white-space: normal; } h1 [data-draw] { display: table; margin: 0 auto; }
+  .words p { font-size: max(.46em, 38px); margin-top: .26em; }
+}
+@media (max-height: 460px) and (orientation: landscape) { main { min-height: 0; grid-template-rows: minmax(240px, 1fr) auto; } .words { font-size: min(11vw, 17svh); } #scene { touch-action: pan-y pinch-zoom; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

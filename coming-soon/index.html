@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOOR Creative Intelligence: coming soon</title>
+<meta name="claude:search" content="Coming soon page of NOOR Creative Intelligence, an AI creative studio in Dubai. One full screen: a light writes the logo over a dark island and brings the day; then the light travels, shows the next version of the island in a circle and opens it. The island turns from film to storyboard, paper model, poster and night film, and the words change material with it. Visitors move the light and tap to open. Email and sound at the foot.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NOOR Creative Intelligence is an AI creative studio in Dubai. Coming soon.">
+<meta name="theme-color" content="#050b1c">
+<link rel="canonical" href="https://www.noor-intelligences.com/">
+<meta property="og:title" content="NOOR Creative Intelligence">
+<meta property="og:description" content="An AI creative studio in Dubai. Coming soon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.noor-intelligences.com/">
+<meta property="og:image" content="https://www.noor-intelligences.com/assets/brand/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/brand/icon.png">
+<link rel="apple-touch-icon" href="assets/brand/icon.png">
+<link rel="preload" href="assets/fonts/smooch-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Before the first paint: dark for the opening, and only for those who will see it.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('opening');
+</script>
+<noscript><style>.key, #copy { display: none !important; }</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="noor" viewBox="0 0 387 100"><path d="M0 100V50a50 50 0 0 1 100 0V100H72V50a22 22 0 0 0-44 0V100zM109 50a50 50 0 1 1 100 0a50 50 0 1 1-100 0zm28 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0zM327 100V50a50 50 0 0 1 50-50h10v28h-10a22 22 0 0 0-22 22V100z" fill="currentColor"/><circle cx="268" cy="50" r="50" fill="#ffb000"/></symbol></svg>
+
+<main>
+  <div class="stage" id="stage">
+    <img src="assets/isle/film-s.webp" width="1280" height="1045" alt="">
+    <canvas aria-hidden="true"></canvas>
+    <svg class="noor" aria-hidden="true"><use href="#noor"/></svg>
+    <div class="words">
+      <h1><span class="unseen">NOOR </span><span data-draw>Creative</span> <span data-draw>Intelligence</span></h1>
+      <p><span data-draw>Coming soon</span></p>
+    </div>
+    <button type="button" id="scene" aria-label="Show the island in the next style"></button>
+  </div>
+
+  <footer>
+    <p>An AI creative studio in Dubai</p>
+    <p class="mail"><a href="mailto:noorcreativeintelligence@gmail.com" id="mail">noorcreativeintelligence@gmail.com</a> <button type="button" id="copy">Copy</button></p>
+    <div class="keys">
+      <a class="pill" href="mailto:noorcreativeintelligence@gmail.com?subject=Tell%20me%20when%20NOOR%20opens&amp;body=Hello%20NOOR%2C%0A%0APlease%20tell%20me%20when%20you%20open.%0A">Tell me when you open</a>
+      <button type="button" class="key" id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button type="button" class="key" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z" fill="currentColor"/><path class="tri" d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+    </div>
+  </footer>
+</main>
+<p class="unseen" id="said" role="status"></p>
+
+<audio id="music" src="assets/music/noor.mp3" loop preload="none"></audio>
+<script src="js/logo.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/page.js"></script>
+</body>
+</html>
