@@ -1,0 +1,4 @@
+<!DOCTYPE html><body style="margin:0;background:#000"><canvas id=c style="width:100vw;height:100vh;display:block"></canvas><script src="/noor-creative-intelligence/js/light.js"></script><script>
+const L=new Light(document.getElementById('c'));L.scale=1;L.resize();
+window.go=(o)=>{Object.assign(L.cam,o.cam||{});if(o.xy)L.xy=o.xy;if(o.r)L.r=o.r;L.sink=o.sink||0;if(o.power)L.power=o.power;L.lean=o.lean||[0,0];const a=performance.now();L.draw(o.t||3);const px=new Uint8Array(4);L.gl.readPixels(0,0,1,1,L.gl.RGBA,L.gl.UNSIGNED_BYTE,px);return performance.now()-a};
+</script>
