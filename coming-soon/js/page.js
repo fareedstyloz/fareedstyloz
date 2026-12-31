@@ -11,6 +11,10 @@ const stage = $('#stage'), scene = $('#scene'), said = $('#said'), intro = new I
 let state = 'hold', since = 0, clock = 0, last = 0, paused = false, going = false, from = null, path = null, frames = 0, spent = 0;
 const hand = { x: 0, y: 0, at: -1e9, on: false, down: null, lx: 0, ly: 0 }, lens = { x: 0, y: 0, r: 0 };
 
+// The brand's letters. If they fail to arrive, ask for them once more.
+const letters = !document.fonts ? Promise.resolve() : document.fonts.load('800 80px "Smooch Sans"').catch(() => new FontFace('Smooch Sans', 'url(assets/fonts/smooch-sans.woff2?again)', { weight: '100 900' }).load().then(f => { document.fonts.add(f); })).catch(() => {});
+letters.then(() => intro.resize());
+
 const flat = () => { root.classList.remove('opening'); stage.classList.add('flat'); $('#pause').hidden = true; };
 const wide = () => clamp(Math.min(intro.w, intro.h) * .2, 74, 210);
 const full = (x, y) => Math.hypot(Math.max(x, intro.w - x), Math.max(y, intro.h - y)) + 40;
@@ -61,7 +65,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) wake
 if (intro.gl) {
   intro.onrise = () => { root.classList.remove('opening'); if (!thrifty) intro.film(0); };
   intro.onopen = () => turn('hold'); intro.onlost = flat;
-  const font = document.fonts ? Promise.race([document.fonts.load('800 80px "Smooch Sans"'), new Promise(ok => setTimeout(ok, 2500))]).catch(() => {}) : Promise.resolve();
+  const font = Promise.race([letters, new Promise(ok => setTimeout(ok, 2500))]);
   Promise.all([font, intro.load(matchMedia('(max-width: 700px)').matches, !calm)].reverse()).then(() => { if (calm) { root.classList.remove('opening'); intro.draw(0, 0); } last = performance.now(); wake(); }).catch(flat);
   document.fonts?.ready.then(() => intro.resize());
   setTimeout(() => root.classList.remove('opening'), 8000);   // never keep a visitor in the dark
@@ -80,7 +84,7 @@ if (intro.gl) {
     if (e.detail && !calm) { place(e); if (lens.r < 12) { lens.x = hand.x; lens.y = hand.y; lens.r = 12; } }
     openHere(!e.detail);
   });
-} else flat();
+} else { flat(); new ResizeObserver(() => intro.fit()).observe(stage); }
 if (calm) $('#pause').hidden = true;
 
 $('#pause').onclick = e => { paused = !paused; intro.still = paused; e.currentTarget.setAttribute('aria-label', paused ? 'Play' : 'Pause'); e.currentTarget.classList.toggle('on', paused); if (paused) { for (const s of Object.values(intro.films)) s.f.pause(); music.pause(); } else { last = performance.now(); if (soundBtn.getAttribute('aria-pressed') === 'true') music.play().catch(() => {}); wake(); } };

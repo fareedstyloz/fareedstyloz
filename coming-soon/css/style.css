@@ -19,9 +19,9 @@ main { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; he
 .stage > .noor { position: absolute; left: 8%; top: 9%; width: 84%; aspect-ratio: 387 / 100; max-height: 46%; }
 
 /* The words are set here; the canvas reads their places and draws them in the material of each world */
-.words { position: absolute; inset: auto 0 clamp(14px, 3.4svh, 40px); text-align: center; pointer-events: none; font: 800 min(13.6vw, 25svh)/.8 "Smooch Sans", "Arial Narrow", "Roboto Condensed", sans-serif; }
+.words { position: absolute; inset: auto 0 clamp(14px, 3.4svh, 40px); text-align: center; pointer-events: none; font: 800 calc(min(13.6vw, 25svh) * var(--fit, 1))/.8 "Smooch Sans", "Arial Narrow", "Roboto Condensed", sans-serif; }
 h1 { font: inherit; letter-spacing: -.018em; white-space: nowrap; }
-.words p { margin-top: .22em; font-size: max(.42em, 40px); line-height: 1; letter-spacing: 0; }
+.words p { margin-top: .22em; font-size: max(.42em, 40px * var(--fit, 1)); line-height: 1; letter-spacing: 0; }
 .live > .noor, .live > .words { opacity: 0; }
 .stage:not(.live)::before { content: ""; position: absolute; z-index: 1; inset: 50% 0 0; background: linear-gradient(#04203000, #03202f80 50%, #03142bcc); } .stage:not(.live) > .words { z-index: 2; }
 
@@ -58,8 +58,8 @@ footer > *, .words, .stage > img { transition: opacity .9s; }
 }
 @media (max-width: 380px) { .mail { font-size: 14.5px; } }
 @media (max-width: 860px) and (orientation: portrait) {
-  .words { font-size: min(24.5vw, 13.4svh); } h1 { white-space: normal; } h1 [data-draw] { display: table; margin: 0 auto; }
-  .words p { font-size: max(.46em, 38px); margin-top: .26em; }
+  .words { font-size: calc(min(24.5vw, 13.4svh) * var(--fit, 1)); } h1 { white-space: normal; } h1 [data-draw] { display: table; margin: 0 auto; }
+  .words p { font-size: max(.46em, 38px * var(--fit, 1)); margin-top: .26em; }
 }
-@media (max-height: 460px) and (orientation: landscape) { main { min-height: 0; grid-template-rows: minmax(240px, 1fr) auto; } .words { font-size: min(11vw, 17svh); } #scene { touch-action: pan-y pinch-zoom; } }
+@media (max-height: 460px) and (orientation: landscape) { main { min-height: 0; grid-template-rows: minmax(240px, 1fr) auto; } .words { font-size: calc(min(11vw, 17svh) * var(--fit, 1)); } #scene { touch-action: pan-y pinch-zoom; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

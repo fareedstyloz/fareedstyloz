@@ -164,8 +164,14 @@ class Intro {
     f.addEventListener('playing', () => { s.ready = true; }, { once: true }); f.play().catch(() => {});
   }
 
+  // The headline always fits, also in the plain letters a browser uses while the brand's own are missing.
+  fit() {
+    this.el.style.removeProperty('--fit'); const w = this.el.clientWidth, b = this.words.map(e => e.getBoundingClientRect()), wide = Math.max(...b.map(r => r.right)) - Math.min(...b.map(r => r.left));
+    if (w && wide > w * .93) this.el.style.setProperty('--fit', (w * .9 / wide).toFixed(4));
+  }
+
   resize() {
-    const r = this.el.getBoundingClientRect(); if (!r.width || !this.gl) return;
+    this.fit(); const r = this.el.getBoundingClientRect(); if (!r.width || !this.gl) return;
     this.w = r.width; this.h = r.height;
     const d = this.d = Math.min(devicePixelRatio || 1, 2, 2400 / r.width) * this.fine;
     this.canvas.width = Math.round(r.width * d); this.canvas.height = Math.round(r.height * d);
